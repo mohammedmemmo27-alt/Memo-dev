@@ -179,8 +179,29 @@ function Services() {
 
 function Contact() {
   const [form, setForm] = useState({ name: "", email: "", brief: "" });
-  const [sent, setSent] = useState(false);
+  const [status, setStatus] = useState("idle"); // idle | sending | sent | error
   const mailto = `mailto:mohammedmemmo27@gmail.com?subject=${encodeURIComponent("New project inquiry from " + (form.name || "your site"))}&body=${encodeURIComponent(form.brief + "\n\nFrom: " + form.name + " (" + form.email + ")")}`;
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setStatus("sending");
+    try {
+      const res = await fetch("https://formsubmit.co/ajax/mohammedmemmo27@gmail.com", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          name: form.name,
+          email: form.email,
+          message: form.brief,
+          _subject: "New project inquiry from " + form.name,
+        }),
+      });
+      if (!res.ok) throw new Error("Request failed");
+      setStatus("sent");
+    } catch (err) {
+      setStatus("error");
+    }
+  };
 
   return (
     <section id="contact" className="border-t border-white/10 px-6 py-24">
@@ -188,10 +209,10 @@ function Contact() {
         <h2 className="text-4xl font-semibold mb-4">Have a project in mind?</h2>
         <p className="text-white/50 mb-2">Tell me a bit about it — I reply within a day.</p>
         <p className="text-white/30 text-sm mb-10">Or email directly: <a href="mailto:mohammedmemmo27@gmail.com" className="text-white/60 hover:text-white underline">mohammedmemmo27@gmail.com</a></p>
-        {sent ? (
-          <p className="text-lg">Thanks{form.name ? `, ${form.name}` : ""} — your email app should have opened. Send it over and I'll reply within a day.</p>
+        {status === "sent" ? (
+          <p className="text-lg">Thanks{form.name ? `, ${form.name}` : ""} — that landed straight in my inbox. I'll reply within a day.</p>
         ) : (
-          <form onSubmit={(e)=>{e.preventDefault(); window.location.href = mailto; setSent(true);}} className="space-y-4 text-left">
+          <form onSubmit={handleSubmit} className="space-y-4 text-left">
             <div className="grid sm:grid-cols-2 gap-4">
               <input required placeholder="Name" value={form.name} onChange={e=>setForm({...form,name:e.target.value})}
                 className="bg-white/5 border border-white/15 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-white/50" />
@@ -200,7 +221,14 @@ function Contact() {
             </div>
             <textarea required placeholder="Tell me about your project" rows="4" value={form.brief} onChange={e=>setForm({...form,brief:e.target.value})}
               className="w-full bg-white/5 border border-white/15 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-white/50"></textarea>
-            <button className="w-full bg-white text-black py-3 rounded-lg font-medium hover:bg-white/80 transition-colors">Send Brief</button>
+            <button disabled={status === "sending"} className="w-full bg-white text-black py-3 rounded-lg font-medium hover:bg-white/80 transition-colors disabled:opacity-60">
+              {status === "sending" ? "Sending…" : "Send Brief"}
+            </button>
+            {status === "error" && (
+              <p className="text-xs text-red-400 text-center">
+                Something went wrong sending that. <a href={mailto} className="underline">Click here to email me directly instead</a>.
+              </p>
+            )}
           </form>
         )}
       </div>
