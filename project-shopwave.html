@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ShopWave — Minimal Goods</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  body { font-family: 'Manrope', sans-serif; }
+</style>
+</head>
+<body class="bg-white text-neutral-900">
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useMemo } = React;
+
+const PRODUCTS = [
+  { id: 1, name: "Ridge Ceramic Mug", price: 24, cat: "Kitchen", tone: "linear-gradient(160deg,#e7ddce,#b9a686)" },
+  { id: 2, name: "Linen Throw Blanket", price: 68, cat: "Home", tone: "linear-gradient(160deg,#e3e6e1,#a8b0a3)" },
+  { id: 3, name: "Oak Desk Organizer", price: 42, cat: "Office", tone: "linear-gradient(160deg,#d8c3a0,#8a6b47)" },
+  { id: 4, name: "Woven Storage Basket", price: 36, cat: "Home", tone: "linear-gradient(160deg,#e5d9c3,#b39b73)" },
+  { id: 5, name: "Stoneware Bowl Set", price: 54, cat: "Kitchen", tone: "linear-gradient(160deg,#dfe1de,#a5aca4)" },
+  { id: 6, name: "Brass Desk Lamp", price: 89, cat: "Office", tone: "linear-gradient(160deg,#d9c9a3,#93794f)" },
+  { id: 7, name: "Cotton Throw Pillow", price: 29, cat: "Home", tone: "linear-gradient(160deg,#ece2d6,#c2ac8e)" },
+  { id: 8, name: "Glass Pour-Over Set", price: 46, cat: "Kitchen", tone: "linear-gradient(160deg,#dde3e6,#a9b6bd)" },
+];
+
+const CATS = ["All", "Kitchen", "Home", "Office"];
+
+function Nav({ cartCount, onCartClick }) {
+  return (
+    <nav className="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-neutral-100">
+      <div className="max-w-6xl mx-auto flex items-center justify-between px-6 py-4">
+        <span className="font-extrabold text-xl tracking-tight">shop<span className="text-emerald-600">wave</span></span>
+        <div className="hidden md:flex gap-8 text-sm font-medium text-neutral-600">
+          <a href="#shop" className="hover:text-neutral-900">Shop</a>
+          <a href="#about" className="hover:text-neutral-900">About</a>
+        </div>
+        <button onClick={onCartClick} className="relative flex items-center gap-2 border border-neutral-200 rounded-full pl-4 pr-3 py-2 text-sm font-medium hover:border-neutral-400 transition-colors">
+          Cart
+          {cartCount > 0 && <span className="bg-emerald-600 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center">{cartCount}</span>}
+        </button>
+      </div>
+    </nav>
+  );
+}
+
+function Hero() {
+  return (
+    <header className="max-w-6xl mx-auto px-6 pt-16 pb-12 text-center">
+      <p className="text-emerald-600 text-xs font-bold tracking-[0.25em] uppercase mb-4">New Season Edit</p>
+      <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight mb-4">Quiet objects <br className="hidden md:block"/>for everyday living.</h1>
+      <p className="text-neutral-500 max-w-md mx-auto">Thoughtfully made kitchen, home, and office goods — built to last, not to trend.</p>
+    </header>
+  );
+}
+
+function ProductCard({ p, onAdd }) {
+  return (
+    <div className="group">
+      <div className="rounded-2xl h-56 mb-3 relative overflow-hidden" style={{background: p.tone}}>
+        <button onClick={()=>onAdd(p)}
+          className="absolute bottom-3 right-3 bg-white text-neutral-900 text-xs font-semibold px-4 py-2 rounded-full opacity-0 group-hover:opacity-100 translate-y-1 group-hover:translate-y-0 transition-all shadow-md">
+          + Add
+        </button>
+      </div>
+      <div className="flex items-center justify-between">
+        <div>
+          <h3 className="font-semibold text-sm">{p.name}</h3>
+          <p className="text-neutral-400 text-xs">{p.cat}</p>
+        </div>
+        <span className="font-bold text-sm">${p.price}</span>
+      </div>
+    </div>
+  );
+}
+
+function Shop({ onAdd }) {
+  const [filter, setFilter] = useState("All");
+  const shown = filter === "All" ? PRODUCTS : PRODUCTS.filter(p => p.cat === filter);
+  return (
+    <section id="shop" className="max-w-6xl mx-auto px-6 py-8">
+      <div className="flex gap-2 mb-8 justify-center flex-wrap">
+        {CATS.map(c => (
+          <button key={c} onClick={()=>setFilter(c)}
+            className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-colors ${filter===c ? "bg-neutral-900 text-white" : "bg-neutral-100 text-neutral-500 hover:bg-neutral-200"}`}>
+            {c}
+          </button>
+        ))}
+      </div>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-10">
+        {shown.map(p => <ProductCard key={p.id} p={p} onAdd={onAdd} />)}
+      </div>
+    </section>
+  );
+}
+
+function CartDrawer({ open, onClose, cart, onRemove, onQty }) {
+  const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  return (
+    <div className={`fixed inset-0 z-50 transition-all ${open ? "pointer-events-auto" : "pointer-events-none"}`}>
+      <div onClick={onClose} className={`absolute inset-0 bg-black/30 transition-opacity ${open ? "opacity-100" : "opacity-0"}`}></div>
+      <div className={`absolute right-0 top-0 h-full w-full max-w-sm bg-white shadow-2xl transition-transform flex flex-col ${open ? "translate-x-0" : "translate-x-full"}`}>
+        <div className="flex items-center justify-between px-6 py-5 border-b border-neutral-100">
+          <h3 className="font-bold text-lg">Your Cart</h3>
+          <button onClick={onClose} className="text-neutral-400 hover:text-neutral-900">✕</button>
+        </div>
+        <div className="flex-1 overflow-y-auto px-6 py-4 space-y-5">
+          {cart.length === 0 && <p className="text-neutral-400 text-sm text-center mt-10">Your cart is empty.</p>}
+          {cart.map(item => (
+            <div key={item.id} className="flex gap-3">
+              <div className="w-16 h-16 rounded-lg shrink-0" style={{background: item.tone}}></div>
+              <div className="flex-1">
+                <div className="flex justify-between">
+                  <h4 className="font-semibold text-sm">{item.name}</h4>
+                  <button onClick={()=>onRemove(item.id)} className="text-neutral-300 hover:text-red-500 text-xs">Remove</button>
+                </div>
+                <p className="text-neutral-400 text-xs mb-2">${item.price}</p>
+                <div className="flex items-center gap-2">
+                  <button onClick={()=>onQty(item.id,-1)} className="w-6 h-6 border border-neutral-200 rounded text-xs">-</button>
+                  <span className="text-xs w-4 text-center">{item.qty}</span>
+                  <button onClick={()=>onQty(item.id,1)} className="w-6 h-6 border border-neutral-200 rounded text-xs">+</button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+        {cart.length > 0 && (
+          <div className="px-6 py-5 border-t border-neutral-100">
+            <div className="flex justify-between font-bold mb-4">
+              <span>Total</span><span>${total.toFixed(2)}</span>
+            </div>
+            <button className="w-full bg-neutral-900 text-white py-3 rounded-full font-semibold hover:bg-emerald-700 transition-colors">Checkout</button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  const [cart, setCart] = useState([]);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
+  const addToCart = (p) => {
+    setCart(prev => {
+      const existing = prev.find(i => i.id === p.id);
+      if (existing) return prev.map(i => i.id === p.id ? {...i, qty: i.qty+1} : i);
+      return [...prev, {...p, qty: 1}];
+    });
+    setDrawerOpen(true);
+  };
+  const removeFromCart = (id) => setCart(prev => prev.filter(i => i.id !== id));
+  const changeQty = (id, delta) => setCart(prev => prev.map(i => i.id===id ? {...i, qty: Math.max(1, i.qty+delta)} : i));
+  const cartCount = useMemo(() => cart.reduce((s,i)=>s+i.qty,0), [cart]);
+
+  return (
+    <div>
+      <Nav cartCount={cartCount} onCartClick={()=>setDrawerOpen(true)} />
+      <Hero />
+      <Shop onAdd={addToCart} />
+      <section id="about" className="bg-neutral-50 py-20 px-6 text-center mt-12">
+        <h2 className="text-2xl font-bold mb-3">Small batch. No fluff.</h2>
+        <p className="text-neutral-500 max-w-md mx-auto text-sm">Every item is made by independent makers we vet ourselves. No dropshipping, no filler.</p>
+      </section>
+      <footer className="py-8 text-center text-xs text-neutral-300">Demo site built by Memo — Frontend/React Developer</footer>
+      <CartDrawer open={drawerOpen} onClose={()=>setDrawerOpen(false)} cart={cart} onRemove={removeFromCart} onQty={changeQty} />
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
