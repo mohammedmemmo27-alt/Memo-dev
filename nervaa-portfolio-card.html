@@ -1,0 +1,96 @@
+<!-- NERVAA project card — drop this <section> into your portfolio page's projects grid.
+     Uses only inline CSS + one <style> block so it's self-contained and easy to paste. -->
+<style>
+  .proj-card {
+    --bg: #0b0b0c;
+    --fg: #f2f0ec;
+    --muted: #a8a29a;
+    --accent: #c9a35f;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+    border-radius: 14px;
+    max-width: 560px;
+    padding: 32px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.25);
+    box-sizing: border-box;
+  }
+  .proj-card .eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-size: 11px;
+    color: var(--accent);
+    margin: 0 0 10px;
+  }
+  .proj-card h3 {
+    margin: 0 0 8px;
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .proj-card p.tagline {
+    margin: 0 0 16px;
+    font-size: 15px;
+    color: var(--muted);
+    font-style: italic;
+  }
+  .proj-card p.desc {
+    margin: 0 0 20px;
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: #d8d5cf;
+  }
+  .proj-card .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+  .proj-card .tags span {
+    font-size: 11.5px;
+    padding: 5px 10px;
+    border: 1px solid #3a3a3c;
+    border-radius: 999px;
+    color: var(--muted);
+  }
+  .proj-card .actions a {
+    display: inline-block;
+    font-size: 13.5px;
+    font-weight: 600;
+    text-decoration: none;
+    padding: 10px 18px;
+    border-radius: 8px;
+    margin-right: 10px;
+  }
+  .proj-card .actions a.primary {
+    background: var(--accent);
+    color: #0b0b0c;
+  }
+  .proj-card .actions a.secondary {
+    color: var(--fg);
+    border: 1px solid #3a3a3c;
+  }
+</style>
+
+<section class="proj-card">
+  <p class="eyebrow">Full-Stack &middot; E-Commerce</p>
+  <h3>NERVAA</h3>
+  <p class="tagline">Time, measured quietly.</p>
+  <p class="desc">
+    A direct-to-consumer watch brand storefront built solo end to end — from product
+    catalog and collection browsing to cart and checkout flow, plus an admin panel for
+    managing inventory. Designed and built with a restrained, editorial aesthetic to
+    match the brand's "nothing on the dial that doesn't earn its place" ethos.
+  </p>
+  <div class="tags">
+    <span>Next.js</span>
+    <span>React</span>
+    <span>Vercel</span>
+    <span>E-Commerce</span>
+    <span>Admin Dashboard</span>
+    <span>Responsive Design</span>
+  </div>
+  <div class="actions">
+    <a class="primary" href="https://nervaa.vercel.app" target="_blank" rel="noopener">View Live Site →</a>
+  </div>
+</section>
